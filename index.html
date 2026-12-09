@@ -1,27 +1,1044 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Slidnote & Froknote</title>
-    <style>
-        body { font-family: sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; margin: 0; background: #181614; color: #f8f6f0; text-align: center; }
-        h1 { font-size: 2.5rem; margin-bottom: 1rem; }
-        p { color: #b5b0a8; margin-bottom: 2rem; }
-        .btn { display: inline-block; padding: 15px 30px; margin: 10px; font-size: 1.2rem; text-decoration: none; border-radius: 8px; font-weight: bold; transition: transform 0.2s; }
-        .btn:hover { transform: translateY(-3px); }
-        .slidnote { background: #ffd33d; color: #181614; }
-        .froknote { background: #ff2a68; color: #ffffff; }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Slidnote &amp; Froknote — Visual Code Builders</title>
+<meta name="description" content="Build real HTML, CSS, JavaScript, Python, and custom-language code from composable blocks, macros, and live previews.">
+<meta property="og:title" content="Slidnote &amp; Froknote — Visual Code Builders">
+<meta property="og:description" content="Build real HTML, CSS, JavaScript, Python, and custom-language code from composable blocks, macros, and live previews.">
+<meta name="theme-color" content="#141210">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Slidnote">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="/icon.svg">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&family=DM+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script>
+  (function() {
+    const t = localStorage.getItem('hub_theme') || localStorage.getItem('slidnote_theme') || 'dark';
+    document.documentElement.setAttribute('data-theme', t);
+  })();
+</script>
+<style>
+:root {
+  --bg-0: #11100f;
+  --bg-1: #181614;
+  --bg-2: #221f1c;
+  --bg-3: #2d2925;
+  --border: #36312c;
+  --fg: #f6f4ef;
+  --fg-dim: #bfb9ae;
+  --fg-mute: #8e887d;
+  --slid-accent: #ffd33d;
+  --slid-ink: #181614;
+  --frok-accent: #ff2a68;
+  --frok-ink: #ffffff;
+  --accent: #ffd33d;
+  --shadow: rgba(0, 0, 0, 0.35);
+}
+
+[data-theme="light"] {
+  --bg-0: #faf9f6;
+  --bg-1: #ffffff;
+  --bg-2: #f3f1ec;
+  --bg-3: #e8e5de;
+  --border: #dedad0;
+  --fg: #181614;
+  --fg-dim: #524d45;
+  --fg-mute: #6b655c;
+  --slid-accent: #eab308;
+  --slid-ink: #181614;
+  --frok-accent: #e11d48;
+  --frok-ink: #ffffff;
+  --accent: #eab308;
+  --shadow: rgba(24, 22, 20, 0.08);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  background-color: var(--bg-0);
+  color: var(--fg);
+  line-height: 1.6;
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+  padding-bottom: env(safe-area-inset-bottom);
+  touch-action: manipulation;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.2s cubic-bezier(0.16, 1, 0.3, 1), color 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+a { color: inherit; }
+
+a:focus-visible, button:focus-visible {
+  outline: 2px solid var(--slid-accent);
+  outline-offset: 2px;
+}
+
+.container {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+/* Top Bar Contract: 3 zones */
+.topbar {
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-1);
+  position: sticky;
+  top: 0;
+  z-index: 40;
+}
+
+.topbar-inner {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 14px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 32px;
+}
+
+.brand-wordmark {
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  text-decoration: none;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+}
+
+.nav-links a {
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--fg-dim);
+  text-decoration: none;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: color 0.16s ease;
+}
+
+.nav-links a:hover {
+  color: var(--fg);
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+
+.topbar-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 18px;
+  min-height: 40px;
+  border-radius: 8px;
+  background: var(--slid-accent);
+  color: var(--slid-ink);
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), filter 0.18s ease;
+}
+
+.topbar-cta:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.06);
+}
+
+/* Hero Section */
+.hero {
+  padding: 64px 0 56px;
+  border-bottom: 1px solid var(--border);
+}
+
+.hero-grid {
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  gap: 48px;
+  align-items: stretch;
+}
+
+.hero-copy {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.hero-kicker {
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--fg-mute);
+  margin-bottom: 14px;
+}
+
+.hero-title {
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-size: clamp(2.25rem, 4.2vw, 3.45rem);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+  margin-bottom: 20px;
+}
+
+.hero-sub {
+  font-size: 1.05rem;
+  color: var(--fg-dim);
+  max-width: 54ch;
+  margin-bottom: 30px;
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 20px;
+  min-height: 44px;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  border: 1px solid transparent;
+  white-space: nowrap;
+  transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.18s ease, border-color 0.18s ease;
+}
+
+.btn:hover { transform: translateY(-2px); }
+
+.btn-slid {
+  background: var(--slid-accent);
+  color: var(--slid-ink);
+}
+
+.btn-frok {
+  background: var(--frok-accent);
+  color: var(--frok-ink);
+}
+
+.btn-ghost {
+  background: var(--bg-2);
+  color: var(--fg);
+  border-color: var(--border);
+}
+
+.btn-ghost:hover {
+  background: var(--bg-3);
+}
+
+/* Interactive Block-to-Code Demo Card */
+.demo-panel {
+  background: var(--bg-1);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.demo-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-2);
+  gap: 12px;
+}
+
+.demo-tabs {
+  display: inline-flex;
+  gap: 4px;
+  padding: 3px;
+  background: var(--bg-0);
+  border-radius: 7px;
+  border: 1px solid var(--border);
+}
+
+.demo-tab {
+  border: none;
+  background: transparent;
+  color: var(--fg-dim);
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 6px 12px;
+  border-radius: 5px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.demo-tab.active[data-mode="slidnote"] {
+  background: var(--slid-accent);
+  color: var(--slid-ink);
+}
+
+.demo-tab.active[data-mode="froknote"] {
+  background: var(--frok-accent);
+  color: var(--frok-ink);
+}
+
+.demo-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.demo-lang-select {
+  display: none;
+  background: var(--bg-0);
+  border: 1px solid var(--border);
+  color: var(--fg);
+  font-family: inherit;
+  font-size: 0.76rem;
+  font-weight: 600;
+  padding: 4px 8px;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.demo-lang-select.visible { display: inline-block; }
+
+.demo-filename {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.78rem;
+  color: var(--fg-mute);
+}
+
+.demo-body {
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  flex: 1;
+}
+
+.demo-block-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.demo-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.demo-field label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--fg-dim);
+}
+
+.demo-field input {
+  background: var(--bg-0);
+  border: 1px solid var(--border);
+  color: var(--fg);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.82rem;
+  padding: 8px 10px;
+  border-radius: 6px;
+  width: 100%;
+}
+
+.demo-field input:focus {
+  outline: none;
+  border-color: var(--slid-accent);
+}
+
+.demo-code {
+  background: var(--bg-0);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 14px 16px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.82rem;
+  line-height: 1.65;
+  color: var(--fg);
+  white-space: pre-wrap;
+  overflow-x: auto;
+  flex: 1;
+}
+
+/* Builders Section */
+.section {
+  padding: 60px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.section-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 32px;
+  flex-wrap: wrap;
+}
+
+.section-title {
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-size: clamp(1.5rem, 2.5vw, 2.1rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.section-desc {
+  color: var(--fg-dim);
+  max-width: 56ch;
+  font-size: 0.96rem;
+}
+
+.builders-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+}
+
+.builder-card {
+  background: var(--bg-1);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 28px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.builder-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.82rem;
+  color: var(--fg-mute);
+  margin-bottom: 10px;
+  font-variant-numeric: tabular-nums;
+}
+
+.builder-mark {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 700;
+  font-size: 0.88rem;
+  flex-shrink: 0;
+}
+
+.mark-slid {
+  background: var(--slid-accent);
+  color: var(--slid-ink);
+}
+
+.mark-frok {
+  background: var(--frok-accent);
+  color: var(--frok-ink);
+}
+
+.builder-card h3 {
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin-bottom: 10px;
+}
+
+.builder-card p {
+  color: var(--fg-dim);
+  font-size: 0.95rem;
+  margin-bottom: 18px;
+}
+
+.feature-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 0.9rem;
+  color: var(--fg-dim);
+}
+
+.feature-list li {
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+
+.builder-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+
+.saved-stat {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.8rem;
+  color: var(--fg-mute);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Capabilities Section */
+.cap-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+}
+
+.cap-item {
+  padding-top: 18px;
+  border-top: 1px solid var(--border);
+}
+
+.cap-num {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.82rem;
+  color: var(--fg-mute);
+  margin-bottom: 8px;
+  font-variant-numeric: tabular-nums;
+}
+
+.cap-item h3 {
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-size: 1.15rem;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.cap-item p {
+  font-size: 0.92rem;
+  color: var(--fg-dim);
+}
+
+/* Footer */
+footer {
+  padding: 28px 0;
+  background: var(--bg-1);
+}
+
+.footer-inner {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.footer-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 0.86rem;
+  color: var(--fg-mute);
+}
+
+.footer-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.theme-toggle {
+  background: var(--bg-2);
+  border: 1px solid var(--border);
+  color: var(--fg);
+  padding: 7px 14px;
+  min-height: 36px;
+  border-radius: 7px;
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.theme-toggle:hover {
+  background: var(--bg-3);
+}
+
+@media (max-width: 960px) {
+  .hero-grid, .builders-grid, .cap-grid {
+    grid-template-columns: 1fr;
+  }
+  .nav-links {
+    display: none;
+  }
+}
+
+@media (max-width: 600px) {
+  .demo-block-row {
+    grid-template-columns: 1fr;
+  }
+  .demo-field input {
+    font-size: 16px;
+  }
+  .topbar-inner {
+    padding: 12px 16px;
+    gap: 12px;
+  }
+  .container {
+    padding: 0 16px;
+  }
+  .hero {
+    padding: 36px 0;
+  }
+  .hero-actions .btn {
+    width: 100%;
+  }
+}
+
+@media (pointer: coarse) {
+  .btn, .topbar-cta, .theme-toggle, .demo-tab {
+    min-height: 44px;
+  }
+}
+
+.offline-banner {
+  position: fixed;
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  left: 16px;
+  z-index: 60;
+  background: var(--bg-2);
+  border: 1px solid var(--border);
+  color: var(--fg);
+  padding: 8px 14px;
+  border-radius: 8px;
+  font-size: 0.82rem;
+  font-weight: 500;
+  display: none;
+  box-shadow: 0 8px 24px var(--shadow);
+}
+.offline-banner.visible { display: block; }
+
+.ios-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(16, 14, 12, 0.72);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 100;
+}
+.ios-modal-overlay.active { display: flex; }
+.ios-modal {
+  background: var(--bg-1);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  max-width: 380px;
+  width: 100%;
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.ios-modal h3 {
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-size: 1.15rem;
+}
+.ios-modal p {
+  font-size: 0.9rem;
+  color: var(--fg-dim);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+</style>
 </head>
-    <base href="/Slidnote-Froknote/">
 <body>
-    <h1>Visual Code Builders</h1>
-    <p>Select a tool to launch</p>
-    <div>
-        <!-- Change 'slidnote.html' and 'froknote.html' to your actual file names -->
-        <a href="slidnote.html" class="btn slidnote">Launch Slidnote (HTML/CSS/JS)</a>
-        <a href="froknote.html" class="btn froknote">Launch Froknote (Python)</a>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a href="index.html" class="brand-wordmark">Slidnote &amp; Froknote</a>
+    <nav class="nav-links" aria-label="Primary">
+      <a href="#builders">Builders</a>
+      <a href="#capabilities">Capabilities</a>
+      <a href="slidnote.html">Slidnote</a>
+      <a href="froknote.html">Froknote</a>
+    </nav>
+    <a href="slidnote.html" class="topbar-cta">Open Slidnote</a>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="container">
+      <div class="hero-grid">
+        <div class="hero-copy">
+          <p class="hero-kicker">Visual code composition · Local-first workspaces</p>
+          <h1 class="hero-title">Assemble real HTML, Python, and custom languages from blocks.</h1>
+          <p class="hero-sub">Compose structured code visually, edit template parameters inline, bundle reusable macros, and export clean source files directly from your browser.</p>
+          <div class="hero-actions">
+            <a href="slidnote.html" class="btn btn-slid">Launch Slidnote</a>
+            <a href="froknote.html" class="btn btn-frok">Launch Froknote</a>
+          </div>
+        </div>
+
+        <div class="demo-panel" aria-label="Interactive block preview">
+          <div class="demo-bar">
+            <div class="demo-tabs" role="tablist" aria-label="Builder preview mode">
+              <button class="demo-tab active" data-mode="slidnote" role="tab" aria-selected="true">Slidnote (HTML)</button>
+              <button class="demo-tab" data-mode="froknote" role="tab" aria-selected="false">Froknote (13 Langs)</button>
+            </div>
+            <div class="demo-right">
+              <select class="demo-lang-select" id="demoLang" aria-label="Froknote demo language">
+                <option value="python">Python</option>
+                <option value="javascript">JavaScript</option>
+                <option value="rust">Rust</option>
+              </select>
+              <span class="demo-filename" id="demoFile">output.html</span>
+            </div>
+          </div>
+          <div class="demo-body">
+            <div class="demo-block-row">
+              <div class="demo-field">
+                <label for="demoArg1" id="demoLabel1">Heading text</label>
+                <input id="demoArg1" type="text" value="Hello from Slidnote">
+              </div>
+              <div class="demo-field">
+                <label for="demoArg2" id="demoLabel2">Button label</label>
+                <input id="demoArg2" type="text" value="Get Started">
+              </div>
+            </div>
+            <pre class="demo-code" id="demoCode"></pre>
+          </div>
+        </div>
+      </div>
     </div>
+  </section>
+
+  <section class="section" id="builders">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">Two specialized visual builders</h2>
+        </div>
+        <p class="section-desc">Each workspace saves projects, custom blocks, macros, and textbook documentation independently in browser storage.</p>
+      </div>
+
+      <div class="builders-grid">
+        <article class="builder-card">
+          <div>
+            <div class="builder-meta">
+              <span class="builder-mark mark-slid">S</span>
+              <span>Web Stack</span>
+              <span aria-hidden="true">·</span>
+              <span>HTML / CSS / JS</span>
+            </div>
+            <h3>Slidnote</h3>
+            <p>Assemble semantic HTML elements, CSS layout rules, and interactive JavaScript handlers with an instant live-rendered iframe preview and responsive viewport modes.</p>
+            <ul class="feature-list">
+              <li>33 built-in HTML, CSS, and JavaScript preset blocks</li>
+              <li>Custom smart blocks using [[var=default]] syntax</li>
+              <li>Live code view and Desktop / Tablet / Mobile preview</li>
+              <li>Single-file HTML export and JSON project packs</li>
+            </ul>
+          </div>
+          <div class="builder-foot">
+            <span class="saved-stat" id="slidStats">Loading saved projects...</span>
+            <a href="slidnote.html" class="btn btn-slid">Open Slidnote</a>
+          </div>
+        </article>
+
+        <article class="builder-card">
+          <div>
+            <div class="builder-meta">
+              <span class="builder-mark mark-frok">fn</span>
+              <span>Scripting &amp; Systems</span>
+              <span aria-hidden="true">·</span>
+              <span>13 Languages + Custom</span>
+            </div>
+            <h3>Froknote</h3>
+            <p>Compose structured scripts with ready-to-use blocks across 13 programming languages or define your own languages with custom syntax highlighting rules, comment styles, and file extensions.</p>
+            <ul class="feature-list">
+              <li>13 built-in languages: Python, JS, TS, Rust, Go, Java, C++, C#, Ruby, PHP, Lua, SQL, Bash</li>
+              <li>Language Studio to define custom languages and keywords</li>
+              <li>Multi-language workspaces with unified code export</li>
+              <li>Line-numbered code sheet and JavaScript runner preview</li>
+            </ul>
+          </div>
+          <div class="builder-foot">
+            <span class="saved-stat" id="frokStats">Loading saved projects...</span>
+            <a href="froknote.html" class="btn btn-frok">Open Froknote</a>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="capabilities">
+    <div class="container">
+      <div class="section-head">
+        <h2 class="section-title">Shared workflow architecture</h2>
+        <p class="section-desc">Both builders share a unified project model for creating reusable primitives and documenting your code blocks.</p>
+      </div>
+
+      <div class="cap-grid">
+        <div class="cap-item">
+          <div class="cap-num">01. Smart Blocks</div>
+          <h3>Parameterized templates</h3>
+          <p>Create custom blocks with <code>[[name=default]]</code> placeholders. Every parameter automatically renders an inline input or multiline editor in your workspace.</p>
+        </div>
+        <div class="cap-item">
+          <div class="cap-num">02. Macro Lab</div>
+          <h3>Multi-block bundles</h3>
+          <p>Snapshot any working combination of blocks into a reusable Macro block. Paste entire multi-section setups into new or existing workspaces in one click.</p>
+        </div>
+        <div class="cap-item">
+          <div class="cap-num">03. Textbook Library</div>
+          <h3>Portable documentation</h3>
+          <p>Write explanations alongside your blocks and export or import textbook packs, project snapshots, and macro libraries as clean JSON files.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="footer-inner">
+    <div class="footer-left">
+      <span>Slidnote &amp; Froknote</span>
+      <span aria-hidden="true">·</span>
+      <span>MIT License</span>
+    </div>
+    <div class="footer-actions">
+      <button class="theme-toggle" id="installAppBtn" type="button" style="display:none">Install App</button>
+      <button class="theme-toggle" id="themeToggle" type="button">Switch Theme</button>
+    </div>
+  </div>
+</footer>
+
+<div class="offline-banner" id="offlineBanner" role="status" aria-live="polite">Offline mode — Cached workspace ready</div>
+
+<div class="ios-modal-overlay" id="iosGuideModal" role="dialog" aria-modal="true" aria-labelledby="iosGuideTitle">
+  <div class="ios-modal">
+    <h3 id="iosGuideTitle">Install on iPhone or iPad</h3>
+    <p>1. Tap the <strong>Share</strong> button in Safari's toolbar.<br>2. Scroll down and tap <strong>Add to Home Screen</strong>.</p>
+    <button class="btn btn-ghost" id="closeIosGuideBtn" type="button">Close</button>
+  </div>
+</div>
+
+<script>
+(function() {
+  const html = document.documentElement;
+  const themeBtn = document.getElementById('themeToggle');
+  const themeMeta = document.querySelector('meta[name="theme-color"]');
+
+  function updateThemeLabel() {
+    const isDark = html.getAttribute('data-theme') === 'dark';
+    themeBtn.textContent = isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode';
+    if (themeMeta) themeMeta.setAttribute('content', isDark ? '#141210' : '#faf9f6');
+  }
+
+  themeBtn.addEventListener('click', () => {
+    const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    html.setAttribute('data-theme', next);
+    localStorage.setItem('hub_theme', next);
+    localStorage.setItem('slidnote_theme', next);
+    localStorage.setItem('froknote_theme', next);
+    updateThemeLabel();
+  });
+  updateThemeLabel();
+
+  // PWA Install & Service Worker
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('/sw.js').catch(() => {});
+  }
+
+  const installBtn = document.getElementById('installAppBtn');
+  const iosModal = document.getElementById('iosGuideModal');
+  const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+  const isIOS = /iphone|ipad|ipod/.test(window.navigator.userAgent.toLowerCase());
+  let deferredInstallPrompt = null;
+
+  if (!isStandalone) {
+    if (isIOS) {
+      installBtn.textContent = 'Install on iOS';
+      installBtn.style.display = 'inline-flex';
+    }
+    window.addEventListener('beforeinstallprompt', e => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      installBtn.textContent = 'Install App';
+      installBtn.style.display = 'inline-flex';
+    });
+    window.addEventListener('appinstalled', () => {
+      deferredInstallPrompt = null;
+      installBtn.style.display = 'none';
+    });
+  }
+
+  installBtn.addEventListener('click', async () => {
+    if (deferredInstallPrompt) {
+      await deferredInstallPrompt.prompt();
+      const { outcome } = await deferredInstallPrompt.userChoice;
+      if (outcome === 'accepted') {
+        deferredInstallPrompt = null;
+        installBtn.style.display = 'none';
+      }
+    } else if (isIOS) {
+      iosModal.classList.add('active');
+    }
+  });
+
+  document.getElementById('closeIosGuideBtn').addEventListener('click', () => iosModal.classList.remove('active'));
+  iosModal.addEventListener('click', e => { if (e.target === iosModal) iosModal.classList.remove('active'); });
+
+  const offlineBanner = document.getElementById('offlineBanner');
+  function syncOnline() {
+    offlineBanner.classList.toggle('visible', !navigator.onLine);
+  }
+  window.addEventListener('online', syncOnline);
+  window.addEventListener('offline', syncOnline);
+  syncOnline();
+
+  // Interactive demo state
+  let mode = 'slidnote';
+  const arg1 = document.getElementById('demoArg1');
+  const arg2 = document.getElementById('demoArg2');
+  const label1 = document.getElementById('demoLabel1');
+  const label2 = document.getElementById('demoLabel2');
+  const demoFile = document.getElementById('demoFile');
+  const demoCode = document.getElementById('demoCode');
+  const demoLang = document.getElementById('demoLang');
+  const tabs = document.querySelectorAll('.demo-tab');
+
+  function renderDemo() {
+    const v1 = arg1.value || '';
+    const v2 = arg2.value || '';
+    const safeId = v1.replace(/[^a-zA-Z0-9_]/g, '_') || 'greet';
+    const safeStr = v2.replace(/"/g, '\\"');
+    if (mode === 'slidnote') {
+      demoLang.classList.remove('visible');
+      demoFile.textContent = 'output.html';
+      demoCode.textContent =
+`<section class="hero">
+  <h1>${v1}</h1>
+  <button onclick="start()">${v2}</button>
+</section>
+
+<style>
+  .hero { padding: 32px; font-family: sans-serif; }
+</style>`;
+    } else {
+      demoLang.classList.add('visible');
+      const lang = demoLang.value;
+      if (lang === 'javascript') {
+        demoFile.textContent = 'main.js';
+        demoCode.textContent =
+`function ${safeId}(name) {
+  const message = "${safeStr}";
+  console.log(\`\${message}, \${name}!\`);
+}
+
+${safeId}("World");`;
+      } else if (lang === 'rust') {
+        demoFile.textContent = 'main.rs';
+        demoCode.textContent =
+`fn ${safeId}(name: &str) {
+    let message = "${safeStr}";
+    println!("{}, {}!", message, name);
+}
+
+fn main() {
+    ${safeId}("World");
+}`;
+      } else {
+        demoFile.textContent = 'main.py';
+        demoCode.textContent =
+`def ${safeId}(name):
+    message = "${safeStr}"
+    print(f"{message}, {name}!")
+
+${safeId}("World")`;
+      }
+    }
+  }
+
+  tabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      mode = tab.dataset.mode;
+      tabs.forEach(t => {
+        const active = t === tab;
+        t.classList.toggle('active', active);
+        t.setAttribute('aria-selected', String(active));
+      });
+      if (mode === 'slidnote') {
+        label1.textContent = 'Heading text';
+        label2.textContent = 'Button label';
+        arg1.value = 'Hello from Slidnote';
+        arg2.value = 'Get Started';
+      } else {
+        label1.textContent = 'Function name';
+        label2.textContent = 'Greeting message';
+        arg1.value = 'greet_user';
+        arg2.value = 'Welcome to Froknote';
+      }
+      renderDemo();
+    });
+  });
+
+  demoLang.addEventListener('change', renderDemo);
+  arg1.addEventListener('input', renderDemo);
+  arg2.addEventListener('input', renderDemo);
+  renderDemo();
+
+  // Read real saved project stats from localStorage
+  function readSavedStats(storageKey, fallbackLabel) {
+    try {
+      const raw = localStorage.getItem(storageKey);
+      if (!raw) return fallbackLabel;
+      const data = JSON.parse(raw);
+      if (!data || !data.projects) return fallbackLabel;
+      const projCount = Object.keys(data.projects).length;
+      const macroCount = Array.isArray(data.macros) ? data.macros.length : 0;
+      return `${projCount} project${projCount === 1 ? '' : 's'} · ${macroCount} macro${macroCount === 1 ? '' : 's'}`;
+    } catch {
+      return fallbackLabel;
+    }
+  }
+
+  document.getElementById('slidStats').textContent = readSavedStats('slidnote_v4_4', 'Ready · Default workspace');
+  document.getElementById('frokStats').textContent = readSavedStats('froknote_v2_3', 'Ready · 13 languages');
+})();
+</script>
 </body>
 </html>
